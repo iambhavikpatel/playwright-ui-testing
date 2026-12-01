@@ -83,7 +83,7 @@ npx playwright show-report
 ---
 
 ## What I Added Beyond the Course
-*(Fill in as you go. This is the section hiring managers read.)*
+
 
 - [ ] GitHub Actions workflow that runs the suite on every push
 - [ ] Extra negative and edge-case tests for forms

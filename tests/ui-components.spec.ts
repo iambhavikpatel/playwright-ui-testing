@@ -142,7 +142,9 @@ test.describe("UI Components", () => {
   });
 
   test("Web Tables", async ({ page }) => {
-    await page.goto("https://playground.bondaracademy.com/pages/tables/smart-table");
+    await page.goto(
+      "https://playground.bondaracademy.com/pages/tables/smart-table",
+    );
 
     // Test case using Record at cursor from Testing feature of VS Code
     // await page.locator("tr:nth-child(3) > .ng2-smart-actions > ng2-st-tbody-edit-delete > .ng2-smart-action.ng2-smart-action-edit-edit").click();
@@ -151,20 +153,62 @@ test.describe("UI Components", () => {
     // await page.locator(".ng2-smart-action.ng2-smart-action-edit-save").click();
 
     // 1 how to select row by any visible text
-    const tableRowByEmail = page.getByRole('row', { name: 'twitter@outlook.com' })
-    await tableRowByEmail.locator('.nb-edit').click()
-    await tableRowByEmail.getByPlaceholder('Age').fill('38')
-    await tableRowByEmail.locator('.nb-checkmark').click()
-    await expect(tableRowByEmail.locator('td').last()).toHaveText('38')
-
-
+    const tableRowByEmail = page.getByRole("row", {
+      name: "twitter@outlook.com",
+    });
+    await tableRowByEmail.locator(".nb-edit").click();
+    await tableRowByEmail.getByPlaceholder("Age").fill("38");
+    await tableRowByEmail.locator(".nb-checkmark").click();
+    await expect(tableRowByEmail.locator("td").last()).toHaveText("38");
 
     // 2 get row by a specific column value
-    const tableRowById = page.getByRole('row').filter({has: page.getByRole('cell').nth(1).getByText('10')})
-    await tableRowById.locator('.nb-edit').click()
-    await page.locator('tbody').getByPlaceholder('E-mail').fill('test@test.com')
-    await page.locator('tbody').locator('.nb-checkmark').click()
-    await expect(tableRowById.locator('td').nth(5)).toHaveText('test@test.com')
+    const tableRowById = page
+      .getByRole("row")
+      .filter({ has: page.getByRole("cell").nth(1).getByText("10") });
+    await tableRowById.locator(".nb-edit").click();
+    await page
+      .locator("tbody")
+      .getByPlaceholder("E-mail")
+      .fill("test@test.com");
+    await page.locator("tbody").locator(".nb-checkmark").click();
+    await expect(tableRowById.locator("td").nth(5)).toHaveText("test@test.com");
 
+    // Loop through table rows
+
+    const ages = ["20", "30", "40", "200"];
+
+    for (let age of ages) {
+      await page.getByPlaceholder("Age").fill(age);
+
+      if (age == "200") {
+        await expect(page.locator("tbody")).toContainText("No data found");
+      } else {
+        await expect(
+          page.locator("tbody tr").first().locator("td").last(),
+        ).toHaveText(age); // wait for the table and assert the first row has the correct age value
+        // If there is API call to update the table, you may need to wait for the API response before asserting the table content.
+        const allTableRows = await page.locator("tbody tr").all();
+        for (let row of allTableRows) {
+          await expect(row.locator("td").last()).toHaveText(age);
+        }
+      }
+    }
+  });
+
+  test("Datepicker", async ({ page }) => {
+    await page.getByText("Forms").click();
+    await page.getByText("Datepicker").click();
+
+    const calenderInputField = page.getByPlaceholder("Form Picker");
+    await calenderInputField.click();
+
+    //await page.locator('.day-cell:not(.bounding-month)').getByText('15').click()
+    // How to get single date from the datepicker
+    // Use exact:true to avoid partial matching for the numbers
+    await page
+      .locator(".day-cell:not(.bounding-month)")
+      .getByText("2", { exact: true })
+      .click();
+    await expect(calenderInputField).toHaveValue("Dec 2, 2026");
   });
 });

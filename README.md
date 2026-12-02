@@ -84,7 +84,6 @@ npx playwright show-report
 
 ## What I Added Beyond the Course
 
-
 - [ ] GitHub Actions workflow that runs the suite on every push
 - [ ] Extra negative and edge-case tests for forms
 - [ ] Tests against a different practice site using the same POM pattern

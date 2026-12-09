@@ -20,7 +20,7 @@ The base exercises follow the course; anything I built on my own is listed under
 - **Playwright Test** (`@playwright/test`)
 - **TypeScript**
 - **Node.js** and npm
-- **Docker** (containerized test runs)
+- **Docker** (containerized test runs) – *planned*
 - **GitHub Actions** (CI) – *planned*
 
 ---
@@ -44,9 +44,13 @@ The base exercises follow the course; anything I built on my own is listed under
 
 ```
 playwright-ui-testing/
-├── tests/                  # Test specs
-├── playwright.config.ts    # Playwright configuration (browsers, baseURL, reporters)
-├── tsconfig.json           # TypeScript configuration
+├── tests/                       # Test specs
+│   ├── first-test.spec.ts       # Locators and test structure
+│   ├── auto-waiting.spec.ts     # Auto-waiting and timeouts
+│   ├── ui-components.spec.ts    # Forms, lists, tables, date pickers, sliders
+│   └── example.spec.ts          # Default Playwright scaffold
+├── playwright.config.ts         # Playwright configuration (browsers, baseURL, reporters)
+├── tsconfig.json                # TypeScript configuration
 ├── package.json
 └── README.md
 ```
@@ -66,11 +70,14 @@ npx playwright install
 # Run all tests
 npx playwright test
 
+# Run on Chromium only
+npx playwright test --project=chromium
+
 # Run in UI mode
 npx playwright test --ui
 
 # Run a single spec in headed mode
-npx playwright test tests/<file-name>.spec.ts --headed
+npx playwright test tests/ui-components.spec.ts --headed
 
 # Open the HTML report
 npx playwright show-report
@@ -100,6 +107,14 @@ npx playwright show-report
 - [x] Locators and best practices
 - [x] Assertions, auto-waiting and timeouts
 - [ ] UI components
+  - [x] Inputs, radio buttons, checkboxes
+  - [x] Lists and dropdowns (native `<select>` and custom `nb-select`)
+  - [x] Tooltips and dialog boxes
+  - [x] Web tables (row lookup, inline edit, filtering)
+  - [x] Date pickers (day in current month and dynamic future date)
+  - [x] Sliders (attribute change and mouse drag)
+  - [ ] iFrames
+  - [ ] Drag and drop
 - [ ] Page Object Model
 - [ ] Working with APIs
 - [ ] Advanced: fixtures, setup/teardown, parallel runs, tags, retries

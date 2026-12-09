@@ -195,20 +195,81 @@ test.describe("UI Components", () => {
     }
   });
 
-  test("Datepicker", async ({ page }) => {
-    await page.getByText("Forms").click();
-    await page.getByText("Datepicker").click();
+ test("Datepicker", async ({ page }) => {
+  await page.goto("/pages/forms/datepicker");
+
+  const calenderInputField = page.getByPlaceholder("Form Picker");
+  await calenderInputField.click();
+
+  // Build the expected value from today's month and year
+  const today = new Date();
+  const dayToSelect = "2";
+  const expectedMonth = today.toLocaleString("en-US", { month: "short" });
+  const expectedYear = today.getFullYear();
+  const expectedDate = `${expectedMonth} ${dayToSelect}, ${expectedYear}`;
+
+  // Use exact: true so "2" doesn't also match 12, 20-29
+  await page
+    .locator(".day-cell:not(.bounding-month)")
+    .getByText(dayToSelect, { exact: true })
+    .click();
+  await expect(calenderInputField).toHaveValue(expectedDate);
+});
+
+  test("Datepicker 2", async ({ page }) => {
+    await page.goto("/pages/forms/datepicker");
 
     const calenderInputField = page.getByPlaceholder("Form Picker");
     await calenderInputField.click();
 
-    //await page.locator('.day-cell:not(.bounding-month)').getByText('15').click()
-    // How to get single date from the datepicker
-    // Use exact:true to avoid partial matching for the numbers
-    await page
-      .locator(".day-cell:not(.bounding-month)")
-      .getByText("2", { exact: true })
-      .click();
-    await expect(calenderInputField).toHaveValue("Dec 2, 2026");
+    const date = new Date(); // Get the current date
+    date.setDate(date.getDate() + 40);
+
+    const expectedDay = date.getDate().toString();
+    const expectedMonth = date.toLocaleString('En-US',{month:'short'})
+    const expectedMonthLong = date.toLocaleString('En-US',{month:'long'})
+    const expectedYear = date.getFullYear()
+    const expectedDate = `${expectedMonth} ${expectedDay}, ${expectedYear}`
+    // Practice: Future date selection in the datepicker
+    let currentMonthAndYear = await page.locator('nb-calendar-view-mode').textContent()
+    const expectedMonthAndYear = `${expectedMonthLong} ${expectedYear}`
+    while(!currentMonthAndYear?.includes(expectedMonthAndYear)){
+      await page.locator('.next-month').click()
+      currentMonthAndYear = await page.locator('nb-calendar-view-mode').textContent()
+    }
+    await page.locator(".day-cell:not(.bounding-month)").getByText(expectedDay, { exact: true }).click();
+    await expect(calenderInputField).toHaveValue(expectedDate);
+
   });
+
+  test("Sliders", async ({ page }) => {
+    await page.goto('/pages/iot-dashboard')
+    await expect(page).toHaveURL(/iot-dashboard/)
+    // Approach 1: Setting the attribute values
+    const tempGauge = page.locator('[tabtitle="Temperature"] ngx-temperature-dragger circle')
+    await tempGauge.evaluate( element => {
+      element.setAttribute('cx','232.630')
+      element.setAttribute('cy','232.630')
+    })
+
+    await tempGauge.click()
+    // Approach 2: Using mouse events to drag the slider
+    const tempBox = page.locator('[tabtitle="Temperature"] ngx-temperature-dragger')
+    //await expect(tempBox).toBeVisible() // waits for it to render, fails clearly if hidden
+    await tempBox.scrollIntoViewIfNeeded()
+
+    const box = await tempBox.boundingBox()
+    const x = box?.x + box?.width / 2
+    const y = box?.y + box?.height / 2
+    console.log({ x, y })
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x+100, y, { steps: 10 })
+    await page.mouse.move(x+100, y+100, { steps: 10 })
+    await page.mouse.up()
+
+    await expect(tempBox).toContainText('30')
+  });
+
+  
 });

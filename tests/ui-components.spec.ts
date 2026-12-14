@@ -271,5 +271,40 @@ test.describe("UI Components", () => {
     await expect(tempBox).toContainText('30')
   });
 
-  
+  test("iFrames", async ({ page }) => { 
+    await page.getByText("Modal & Overlays").click();
+    await page.getByText("Dialog").click();
+
+    const frameLocator = page.frameLocator('[data-cy="esc-close-iframe"]')
+
+    await frameLocator.getByRole("button", { name: "Open Dialog with esc close" }).click();  
+
+    // The dialog opens in the main page, not inside the iframe
+    const dialogTitle = page.getByText("This is a title passed to the dialog component");
+    await expect(dialogTitle).toBeVisible();
+
+    // Bonus Check: check that Esc actually closes it, since the button promises that
+    await page.keyboard.press("Escape");
+    await expect(dialogTitle).toBeHidden();
+  });
+
+
+  test("Drag and Drop", async ({ page }) => { 
+    await page.getByText("Extra Components").click();
+    await page.getByText('Drag & Drop').click();
+    // Option 1:
+    await page.getByText('Clean my room').dragTo(page.locator('#drop-list'))
+    
+    // Option 2:
+    await page.getByText('Get groceries').hover()
+    await page.mouse.down()
+    await page.locator('#drop-list').hover()
+    await page.mouse.up()
+
+    const dropList = page.locator("#drop-list");
+    await expect(dropList).toContainText("Clean my room");
+    await page.waitForTimeout(3000); // wait for 2 second to see the result
+    await expect(dropList).toContainText("Get groceries");
+  });   
+
 });

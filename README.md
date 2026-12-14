@@ -113,8 +113,8 @@ npx playwright show-report
   - [x] Web tables (row lookup, inline edit, filtering)
   - [x] Date pickers (day in current month and dynamic future date)
   - [x] Sliders (attribute change and mouse drag)
-  - [ ] iFrames
-  - [ ] Drag and drop
+  - [x] iFrames
+  - [x] Drag and drop
 - [ ] Page Object Model
 - [ ] Working with APIs
 - [ ] Advanced: fixtures, setup/teardown, parallel runs, tags, retries

@@ -106,7 +106,7 @@ npx playwright show-report
 - [x] Test structure and hooks
 - [x] Locators and best practices
 - [x] Assertions, auto-waiting and timeouts
-- [ ] UI components
+- [x] UI components
   - [x] Inputs, radio buttons, checkboxes
   - [x] Lists and dropdowns (native `<select>` and custom `nb-select`)
   - [x] Tooltips and dialog boxes

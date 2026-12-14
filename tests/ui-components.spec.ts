@@ -303,7 +303,6 @@ test.describe("UI Components", () => {
 
     const dropList = page.locator("#drop-list");
     await expect(dropList).toContainText("Clean my room");
-    await page.waitForTimeout(3000); // wait for 2 second to see the result
     await expect(dropList).toContainText("Get groceries");
   });   
 
